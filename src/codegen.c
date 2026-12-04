@@ -11,7 +11,7 @@
 /**
  * @brief 定数式を評価する
  */
-static int eval_const_expr(struct node_t *node, int *val)
+static int eval_const_expr(const struct node_t *node, int *val)
 {
 	if (node == NULL) {
 		return 0;
