@@ -97,6 +97,7 @@ struct token_t {
 	token_type_t type;	/**< タイプ */
 	int value;		/**< 値  */
 	char *input;		/**< 入力文字列 */
+	size_t len;		/**< 入力文字列の長さ */
 	char *name;		/**< 識別子等の名前 */
 	int line;		/**< 行番号 */
 	int position;		/**< その行での位置 */
