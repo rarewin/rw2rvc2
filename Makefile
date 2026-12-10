@@ -49,6 +49,7 @@ rebuild:
 test: release/rw2rvc2
 	$(MAKE) -C test clean
 	$(MAKE) -C test
+	./tools/test_parse_error.sh
 
 .PHONY: doc
 doc:
