@@ -83,3 +83,8 @@ int test_func_three_args() /* */ /* 15 */
 {
 	return add_three(2, 5, 8);
 }
+
+int test_func_call_sp_align() /* */ /* 15 */
+{
+	return func_echo(1) + (func_echo(2) + (func_echo(3) + (func_echo(4) + func_echo(5))));
+}
