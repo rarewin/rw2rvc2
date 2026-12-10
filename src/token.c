@@ -31,16 +31,20 @@ static struct token_t *allocate_token(void)
 
 /**
  * @brief add token
- * @param[in]  v      トークンを詰めるvector_t
- * @param[in]  type   タイプ (TK_XXX)
- * @param[in]  input  入力文字列へのポインタ
+ * @param[in]  v         トークンを詰めるvector_t
+ * @param[in]  type      タイプ (TK_XXX)
+ * @param[in]  input     入力文字列へのポインタ
+ * @param[in]  len       入力文字列の長さ
+ * @param[in]  line      行番号
+ * @param[in]  position  その行での位置
  */
-struct token_t *add_token(struct vector_t *v, token_type_t type, char *input, int line, int position)
+struct token_t *add_token(struct vector_t *v, token_type_t type, char *input, size_t len, int line, int position)
 {
 	struct token_t *t = allocate_token();
 
 	t->type = type;
 	t->input = input;
+	t->len = len;
 	t->line = line;
 	t->position = position;
 	vector_push(v, t);
@@ -169,7 +173,7 @@ struct vector_t *tokenize(char *p)
 				size_t len = strlen(multibytes_operations[i].word);
 
 				if (strncmp(multibytes_operations[i].word, p, len) == 0) {
-					add_token(v, multibytes_operations[i].tkval, p, line, p - begin);
+					add_token(v, multibytes_operations[i].tkval, p, len, line, p - begin);
 					p += len;
 					break;
 				}
@@ -178,7 +182,7 @@ struct vector_t *tokenize(char *p)
 			if (i != (sizeof(multibytes_operations) / sizeof(multibytes_operations[0])))
 				continue;
 
-			add_token(v, get_token_type_of_symbol(*p), p, line, p - begin);
+			add_token(v, get_token_type_of_symbol(*p), p, 1, line, p - begin);
 			p++;
 			continue;
 		}
@@ -187,22 +191,25 @@ struct vector_t *tokenize(char *p)
 
 		/* hex */
 		if (*p == '0' && (*(p + 1) == 'X' || *(p + 1) == 'x') && isxdigit(*(p + 2))) {
-			t = add_token(v, TK_NUM, p, line, p - begin);
+			t = add_token(v, TK_NUM, p, 0, line, p - begin);
 			t->value = strtol(p, &p, 16);
+			t->len = p - t->input;
 			continue;
 		}
 
 		/* octal */
 		if (*p == '0' && isdigit(*(p + 1))) {
-			t = add_token(v, TK_NUM, p, line, p - begin);
+			t = add_token(v, TK_NUM, p, 0, line, p - begin);
 			t->value = strtol(p, &p, 8);
+			t->len = p - t->input;
 			continue;
 		}
 
 		/* decimal */
 		if (isdigit(*p)) {
-			t = add_token(v, TK_NUM, p, line, p - begin);
+			t = add_token(v, TK_NUM, p, 0, line, p - begin);
 			t->value = strtol(p, &p, 10);
+			t->len = p - t->input;
 			continue;
 		}
 
@@ -216,7 +223,7 @@ struct vector_t *tokenize(char *p)
 			for (i = 0; i < (sizeof(keywords) / sizeof(keywords[0])); i++) {
 				if (len == keywords[i].len &&
 				    memcmp(keywords[i].word, p, len) == 0) {
-					t = add_token(v, keywords[i].tkval, p, line, p - begin); /* 予約語だった */
+					t = add_token(v, keywords[i].tkval, p, len, line, p - begin); /* 予約語だった */
 					t->name = keywords[i].word;
 					p += len;
 					break;
@@ -228,7 +235,7 @@ struct vector_t *tokenize(char *p)
 				continue;
 
 			/* 識別子 */
-			t = add_token(v, TK_IDENT, p, line, p - begin);
+			t = add_token(v, TK_IDENT, p, len, line, p - begin);
 			t->name = strndup(p, len);
 			p += len;
 			continue;
@@ -239,7 +246,7 @@ struct vector_t *tokenize(char *p)
 	LOOP_END:;
 	}
 
-	add_token(v, TK_EOF, "EOF", line, p - begin);
+	add_token(v, TK_EOF, "EOF", sizeof("EOF") - 1, line, p - begin);
 
 	return v;
 }
