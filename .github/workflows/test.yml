@@ -6,7 +6,7 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     strategy:
       matrix:
         cc: [gcc, clang]
@@ -15,6 +15,22 @@ jobs:
 
       - name: Install dependencies
         run: |
+          # Workaround for actions/runner-images#15501 (empty ubuntu.sources on some Ubuntu 26.04 AWS runners)
+          if [ ! -s /etc/apt/sources.list.d/ubuntu.sources ]; then
+            echo "::warning::/etc/apt/sources.list.d/ubuntu.sources is empty; restoring Ubuntu apt sources"
+            codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+            uri="https://archive.ubuntu.com/ubuntu/"
+            if [ -s /etc/apt/apt-mirrors.txt ]; then
+              uri="mirror+file:/etc/apt/apt-mirrors.txt"
+            fi
+            printf '%s\n' \
+              'Types: deb' \
+              "URIs: $uri" \
+              "Suites: $codename $codename-updates $codename-security" \
+              'Components: main universe' \
+              'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg' \
+              | sudo tee /etc/apt/sources.list.d/ubuntu.sources > /dev/null
+          fi
           sudo apt-get update
           sudo apt-get install -y gcc-riscv64-linux-gnu libc6-dev-riscv64-cross qemu-user
 
