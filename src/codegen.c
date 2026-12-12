@@ -176,7 +176,7 @@ void gen_riscv(struct vector_t *irv, struct dict_t *d)
 
 			using_regs = get_using_regs(ir->rhs);
 			stack_size = (using_regs->num + 1) * COMPILE_WORD_SIZE;
-			stack_size = (stack_size + 15) & ~15;
+			stack_size = (stack_size + (STACK_ALIGNMENT - 1)) & ~(STACK_ALIGNMENT - 1);
 
 			printf("	addi	sp, sp, -%d\n", stack_size);
 			printf("	sd	ra, 0(sp)\n");
