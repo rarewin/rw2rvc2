@@ -172,11 +172,13 @@ void gen_riscv(struct vector_t *irv, struct dict_t *d)
 
 		case IR_FUNC_CALL: {
 			struct using_regs_list_t *using_regs;
+			int stack_size;
 
 			using_regs = get_using_regs(ir->rhs);
+			stack_size = (using_regs->num + 1) * COMPILE_WORD_SIZE;
+			stack_size = (stack_size + (STACK_ALIGNMENT - 1)) & ~(STACK_ALIGNMENT - 1);
 
-			printf("	addi	sp, sp, -%d\n",
-			       using_regs->num * COMPILE_WORD_SIZE + COMPILE_WORD_SIZE);
+			printf("	addi	sp, sp, -%d\n", stack_size);
 			printf("	sd	ra, 0(sp)\n");
 
 			for (j = 0; j < using_regs->num; j++)
@@ -190,7 +192,7 @@ void gen_riscv(struct vector_t *irv, struct dict_t *d)
 				       j * COMPILE_WORD_SIZE + COMPILE_WORD_SIZE);
 
 			printf("	ld	ra, 0(sp)\n");
-			printf("	addi	sp, sp, %d\n", using_regs->num * COMPILE_WORD_SIZE + COMPILE_WORD_SIZE);
+			printf("	addi	sp, sp, %d\n", stack_size);
 			printf("	mv	%s, a0\n", get_temp_reg_str(ir->lhs));
 			break;
 		}

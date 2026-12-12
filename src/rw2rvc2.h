@@ -7,6 +7,7 @@
 #include <stdio.h>
 
 #define COMPILE_WORD_SIZE	8
+#define STACK_ALIGNMENT		16
 
 #define ASM_COMMENTOUT_STR	"# "
 
