@@ -88,3 +88,47 @@ int test_func_call_sp_align() /* */ /* 15 */
 {
 	return func_echo(1) + (func_echo(2) + (func_echo(3) + (func_echo(4) + func_echo(5))));
 }
+
+int func_no_return_val;
+
+int func_without_return()
+{
+	func_no_return_val = 10;
+}
+
+int func_after_no_return()
+{
+	func_no_return_val = 99;
+	return 99;
+}
+
+int test_func_without_return() /* */ /* 10 */
+{
+	func_no_return_val = 0;
+	func_without_return();
+	return func_no_return_val;
+}
+
+int func_partial_return_val;
+
+int func_partial_return(int cond)
+{
+	if (cond) {
+		func_partial_return_val = 1;
+		return 1;
+	}
+	func_partial_return_val = 2;
+}
+
+int func_after_partial_return()
+{
+	func_partial_return_val = 99;
+	return 99;
+}
+
+int test_func_partial_return() /* */ /* 2 */
+{
+	func_partial_return_val = 0;
+	func_partial_return(0);
+	return func_partial_return_val;
+}
