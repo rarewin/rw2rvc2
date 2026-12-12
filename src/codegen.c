@@ -118,6 +118,17 @@ static int eval_const_expr(const struct node_t *node, int *val)
 }
 
 /**
+ * @brief 関数のエピローグを出力する
+ */
+static void emit_epilogue(void)
+{
+	printf("	ld	ra, -%d(s0)\n", COMPILE_WORD_SIZE);
+	printf("	ld	s0, -%d(s0)\n", COMPILE_WORD_SIZE * 2);
+	printf("	addi	sp, sp, %d\n", COMPILE_WORD_SIZE * 2);
+	printf("	ret\n");
+}
+
+/**
  * @brief RISC-Vのアセンブラを生成する
  */
 void gen_riscv(struct vector_t *irv, struct dict_t *d)
@@ -206,6 +217,7 @@ void gen_riscv(struct vector_t *irv, struct dict_t *d)
 			break;
 
 		case IR_FUNC_END:
+			emit_epilogue();
 			printf("	.size %s, . - %s\n\n", ir->name, ir->name);
 			break;
 
@@ -224,10 +236,7 @@ void gen_riscv(struct vector_t *irv, struct dict_t *d)
 		case IR_RETURN:
 			if (ir->lhs != -1)
 				printf("	mv	a0, %s\n", get_temp_reg_str(ir->lhs));
-			printf("	ld	ra, -%d(s0)\n", COMPILE_WORD_SIZE);
-			printf("	ld	s0, -%d(s0)\n", COMPILE_WORD_SIZE * 2);
-			printf("	addi	sp, sp, %d\n", COMPILE_WORD_SIZE * 2);
-			printf("	ret\n");
+			emit_epilogue();
 			break;
 
 		case IR_PLUS:
