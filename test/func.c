@@ -132,3 +132,18 @@ int test_func_partial_return() /* */ /* 2 */
 	func_partial_return(0);
 	return func_partial_return_val;
 }
+
+int sum_eight(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8)
+{
+	return p1 + p2 * 2 + p3 * 4 + p4 * 8 + p5 * 16 + p6 * 32 + p7 * 64 + p8 * 128;
+}
+
+int test_func_eight_args() /* */ /* 1793 */
+{
+	return sum_eight(1, 2, 3, 4, 5, 6, 7, 8);
+}
+
+int test_func_eight_params(int q1, int q2, int q3, int q4, int q5, int q6, int q7, int q8) /* 1, 2, 3, 4, 5, 6, 7, 8 */ /* 1793 */
+{
+	return q1 + q2 * 2 + q3 * 4 + q4 * 8 + q5 * 16 + q6 * 32 + q7 * 64 + q8 * 128;
+}
