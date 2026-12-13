@@ -77,11 +77,11 @@ void vector_push(struct vector_t *v, void *element)
 		if (v->capacity == VECTOR_DATA_DEFAULT_CAPACITY) {
 			void *old = v->data;
 			v->capacity *= 2;
-			v->data = malloc(sizeof(void *) * VECTOR_DATA_DEFAULT_CAPACITY * v->capacity);
+			v->data = malloc(sizeof(void *) * v->capacity);
 			memcpy(v->data, old, sizeof(void *) * VECTOR_DATA_DEFAULT_CAPACITY);
 		} else {
 			v->capacity *= 2;
-			v->data = realloc(v->data, sizeof(void *) * VECTOR_DATA_DEFAULT_CAPACITY * v->capacity);
+			v->data = realloc(v->data, sizeof(void *) * v->capacity);
 		}
 	}
 
