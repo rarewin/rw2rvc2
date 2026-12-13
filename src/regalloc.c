@@ -46,7 +46,14 @@ static int find_allocatable_reg(int ir_reg, int *reg_map)
  */
 static int allocate_argument_reg(int ir_reg, int *reg_map, int arg)
 {
-	int index = NUM_OF_TEMP_REGS - 1 - arg;
+	int index;
+
+	if (arg < 0 || arg >= NUM_OF_ARG_REGS) {
+		error_printf("argument register out of range: %d (max %d)\n", arg, NUM_OF_ARG_REGS);
+		exit(1);
+	}
+
+	index = NUM_OF_TEMP_REGS - 1 - arg;
 	if (used_temp_regs[index])
 		return -10; /* 割り当て不可 */
 
@@ -170,6 +177,11 @@ void allocate_regs(struct vector_t *irv)
 		}
 
 		if (ir->op == IR_KILL_ARG) {
+			if (ir->lhs < 0 || ir->lhs >= NUM_OF_ARG_REGS) {
+				error_printf("argument register out of range: %d (max %d)\n", ir->lhs,
+					     NUM_OF_ARG_REGS);
+				exit(1);
+			}
 			release_reg(NUM_OF_TEMP_REGS - 1 - ir->lhs);
 			ir->op = IR_NOP;
 		}

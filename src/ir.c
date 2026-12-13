@@ -346,6 +346,12 @@ static int gen_ir_sub(struct vector_t *v, struct dict_t *d, struct node_t *node,
 
 		/* for parameters */
 		if (node->lhs->lhs->parameter_list != NULL) {
+			if (node->lhs->lhs->parameter_list->len > NUM_OF_ARG_REGS) {
+				error_printf("too many parameters in function '%s': %zu (max %d)\n",
+					     node->lhs->lhs->name, node->lhs->lhs->parameter_list->len,
+					     NUM_OF_ARG_REGS);
+				exit(1);
+			}
 			for (j = 0; j < node->lhs->lhs->parameter_list->len; j++) {
 				n = node->lhs->lhs->parameter_list->data[j];
 				dict_append(d, n->rhs->name, new_variable(n->rhs, scope_level));
@@ -365,10 +371,20 @@ static int gen_ir_sub(struct vector_t *v, struct dict_t *d, struct node_t *node,
 
 	if (node->type == ND_FUNC_CALL) {
 		if (node->list != NULL) {
+			if (node->list->len > NUM_OF_ARG_REGS) {
+				error_printf("too many arguments in function call '%s': %zu (max %d)\n",
+					     node->name, node->list->len, NUM_OF_ARG_REGS);
+				exit(1);
+			}
 			for (j = 0; j < node->list->len; j++) {
 				n = node->list->data[j];
 
 				if (n->type == ND_FUNC_ARG) {
+					if (n->value < 0 || n->value >= NUM_OF_ARG_REGS) {
+						error_printf("argument index out of range in function call '%s': %d (max %d)\n",
+							     node->name, n->value, NUM_OF_ARG_REGS);
+						exit(1);
+					}
 					rhs = gen_ir_sub(v, d, n->lhs, scope_level);
 					vector_push(v, new_ir(IR_FUNC_ARG, n->value, rhs, NULL));
 					vector_push(v, new_ir(IR_KILL, rhs, 0, NULL));
