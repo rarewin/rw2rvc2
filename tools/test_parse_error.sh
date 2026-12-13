@@ -18,14 +18,14 @@ check_case() {
 	local rc=$?
 
 	if [ "$rc" -eq 0 ]; then
-		echo "[NG] $name: expected non-zero exit code, got 0"
+		printf 'test_%s => \e[1;31mNG\e[m: expected non-zero exit code, got 0\n' "$name"
 		rm -f "$stderr_file"
 		FAILED=1
 		return
 	fi
 
 	if ! grep -Fq -- "$expected_substr" "$stderr_file"; then
-		echo "[NG] $name: expected stderr to contain '$expected_substr'"
+		printf "test_%s => \e[1;31mNG\e[m: expected stderr to contain '%s'\n" "$name" "$expected_substr"
 		cat "$stderr_file"
 		rm -f "$stderr_file"
 		FAILED=1
@@ -35,7 +35,7 @@ check_case() {
 	local forbidden
 	for forbidden in "$@"; do
 		if grep -Fq -- "$forbidden" "$stderr_file"; then
-			echo "[NG] $name: stderr unexpectedly contains '$forbidden'"
+			printf "test_%s => \e[1;31mNG\e[m: stderr unexpectedly contains '%s'\n" "$name" "$forbidden"
 			cat "$stderr_file"
 			rm -f "$stderr_file"
 			FAILED=1
@@ -43,7 +43,7 @@ check_case() {
 		fi
 	done
 
-	echo "[OK] $name"
+	printf 'test_%s => \e[1;32mOK\e[m\n' "$name"
 	rm -f "$stderr_file"
 }
 
