@@ -933,8 +933,9 @@ static struct node_t *init_declarator_list(struct vector_t *tokens)
 		if (t->type != TK_COMMA)
 			break;
 
+		consume_token(tokens, TK_COMMA);
 		id = init_declarator(tokens);
-	} while (idl != NULL);
+	} while (id != NULL);
 
 	return idl;
 }
