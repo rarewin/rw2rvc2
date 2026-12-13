@@ -132,3 +132,58 @@ int test_func_partial_return() /* */ /* 2 */
 	func_partial_return(0);
 	return func_partial_return_val;
 }
+
+int fib(int n)
+{
+	if (n <= 1) {
+		return n;
+	}
+	return fib(n - 1) + fib(n - 2);
+}
+
+int test_func_fib() /* */ /* 8 */
+{
+	return fib(6);
+}
+
+int factorial_after(int a)
+{
+	if (a <= 0) {
+		return 1;
+	}
+	return factorial_after(a - 1) * a;
+}
+
+int test_func_factorial_after() /* */ /* 120 */
+{
+	return factorial_after(5);
+}
+
+int param_shadow_g;
+
+int func_shadow_param(int param_shadow_g)
+{
+	param_shadow_g = param_shadow_g + 1;
+	return param_shadow_g;
+}
+
+int test_func_param_shadow_global() /* */ /* 53 */
+{
+	param_shadow_g = 42;
+	return func_shadow_param(10) + param_shadow_g;
+}
+
+int func_same_param_inner(int v, int w)
+{
+	return v * 2 + w;
+}
+
+int func_same_param_outer(int v, int w)
+{
+	return func_same_param_inner(v + 1, w + 2) + v + w;
+}
+
+int test_func_same_param_nested() /* */ /* 44 */
+{
+	return func_same_param_outer(10, 5);
+}
