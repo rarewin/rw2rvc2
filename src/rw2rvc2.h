@@ -259,6 +259,7 @@ void gen_riscv(struct vector_t *irv, struct dict_t *d);
 
 /* regalloc.c */
 #define NUM_OF_TEMP_REGS  15  // = sizeof(TEMP_REGS) / sizeof(TEMP_REGS[0]) - 1
+#define NUM_OF_ARG_REGS   8   // a0 - a7
 
 typedef struct using_regs_list_t {
 	int num;
