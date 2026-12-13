@@ -38,7 +38,7 @@ static struct token_t *allocate_token(void)
  * @param[in]  line      行番号
  * @param[in]  position  その行での位置
  */
-struct token_t *add_token(struct vector_t *v, token_type_t type, char *input, size_t len, int line, int position)
+static struct token_t *add_token(struct vector_t *v, token_type_t type, char *input, size_t len, int line, int position)
 {
 	struct token_t *t = allocate_token();
 
