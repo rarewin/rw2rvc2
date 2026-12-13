@@ -239,6 +239,7 @@ void show_ir(FILE *file, struct vector_t *irv)
 		TRANS_ELEMENT(IR_LOAD),	//
 		TRANS_ELEMENT(IR_STORE),       //
 		TRANS_ELEMENT(IR_LOADADDR),    //
+		TRANS_ELEMENT(IR_LOADADDR_LOCAL), /**< ローカル変数のアドレス取得 */
 		TRANS_ELEMENT(IR_BEQZ),	/**< lhs がゼロならブランチする */
 		TRANS_ELEMENT(IR_JUMP),	/**< ジャンプする */
 		TRANS_ELEMENT(IR_LABEL),       /**< ラベルを生成 */

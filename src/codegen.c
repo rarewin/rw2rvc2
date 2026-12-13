@@ -120,11 +120,11 @@ static int eval_const_expr(const struct node_t *node, int *val)
 /**
  * @brief 関数のエピローグを出力する
  */
-static void emit_epilogue(void)
+static void emit_epilogue(int frame_size)
 {
 	printf("	ld	ra, -%d(s0)\n", COMPILE_WORD_SIZE);
 	printf("	ld	s0, -%d(s0)\n", COMPILE_WORD_SIZE * 2);
-	printf("	addi	sp, sp, %d\n", COMPILE_WORD_SIZE * 2);
+	printf("	addi	sp, sp, %d\n", frame_size);
 	printf("	ret\n");
 }
 
@@ -136,6 +136,7 @@ void gen_riscv(struct vector_t *irv, struct dict_t *d)
 	struct ir_t *ir;
 	unsigned int i;
 	int j;
+	int current_frame_size = COMPILE_WORD_SIZE * 2;
 
 	printf("	.section .data\n");
 	for (i = 0; i < d->len; i++) {
@@ -158,9 +159,6 @@ void gen_riscv(struct vector_t *irv, struct dict_t *d)
 			if (v->node->rhs == NULL || !eval_const_expr(v->node->rhs, &val) || val == 0) {
 				printf("	.comm %s, 4, 4\n", (d->dict)[i].key);
 			}
-		} else {
-			/* @todo スタック上への割り当て  */
-			printf("	.comm %s, 4, 4\n", (d->dict)[i].key);
 		}
 	}
 
@@ -171,6 +169,7 @@ void gen_riscv(struct vector_t *irv, struct dict_t *d)
 
 		switch (ir->op) {
 		case IR_FUNC_DEF:
+			current_frame_size = ir->lhs;
 			printf("	.section .text\n");
 			printf("	.global %s\n", ir->name);
 			printf("	.type %s, @function\n", ir->name);
@@ -178,7 +177,7 @@ void gen_riscv(struct vector_t *irv, struct dict_t *d)
 			printf("	sd	ra, -%d(sp)\n", COMPILE_WORD_SIZE);
 			printf("	sd	s0, -%d(sp)\n", COMPILE_WORD_SIZE * 2);
 			printf("	mv	s0, sp\n");
-			printf("	addi	sp, sp, -%d\n", COMPILE_WORD_SIZE * 2);
+			printf("	addi	sp, sp, -%d\n", current_frame_size);
 			break;
 
 		case IR_FUNC_CALL: {
@@ -217,7 +216,7 @@ void gen_riscv(struct vector_t *irv, struct dict_t *d)
 			break;
 
 		case IR_FUNC_END:
-			emit_epilogue();
+			emit_epilogue(current_frame_size);
 			printf("	.size %s, . - %s\n\n", ir->name, ir->name);
 			break;
 
@@ -233,10 +232,14 @@ void gen_riscv(struct vector_t *irv, struct dict_t *d)
 			printf("	la	%s, %s\n", get_temp_reg_str(ir->lhs), ir->name);
 			break;
 
+		case IR_LOADADDR_LOCAL:
+			printf("	addi	%s, s0, -%d\n", get_temp_reg_str(ir->lhs), ir->rhs);
+			break;
+
 		case IR_RETURN:
 			if (ir->lhs != -1)
 				printf("	mv	a0, %s\n", get_temp_reg_str(ir->lhs));
-			emit_epilogue();
+			emit_epilogue(current_frame_size);
 			break;
 
 		case IR_PLUS:

@@ -199,6 +199,7 @@ typedef enum {
 	IR_LOAD,
 	IR_STORE,
 	IR_LOADADDR,
+	IR_LOADADDR_LOCAL,	/**< ローカル変数(スタック)のアドレスを取得 */
 	IR_BEQZ,		/**< lhs がゼロならブランチする */
 	IR_JUMP,		/**< ジャンプする */
 	IR_LABEL,		/**< ラベルを生成 */
