@@ -50,7 +50,7 @@ static int check_size(const char *label, size_t actual, size_t expected)
 	return 0;
 }
 
-static int check_elements(struct vector_t *v, size_t count)
+static int check_elements(const struct vector_t *v, size_t count)
 {
 	size_t i;
 

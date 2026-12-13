@@ -49,6 +49,7 @@ rebuild:
 test: release/rw2rvc2
 	$(MAKE) -C test clean
 	$(MAKE) -C test
+	CC=$(CC) ./tools/test_vector_push.sh
 
 .PHONY: doc
 doc:
