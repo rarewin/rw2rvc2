@@ -51,6 +51,7 @@ test: release/rw2rvc2
 	$(MAKE) -C test
 	CC=$(CC) ./tools/test_vector_push.sh
 	./tools/test_parse_error.sh
+	./tools/test_duplicate_global_var.sh
 
 .PHONY: doc
 doc:

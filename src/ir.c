@@ -1,3 +1,5 @@
+#include <string.h>
+
 #include "rw2rvc2.h"
 
 /**
@@ -94,6 +96,26 @@ static struct variable_t *new_variable(struct node_t *node, int slevel)
 }
 
 /**
+ * @brief 同名のグローバル変数(scope_level == 0)が辞書に登録済みか確認する
+ * @param[in] d     変数の辞書
+ * @param[in] name  変数名
+ * @return 既に登録されていれば1、そうでなければ0
+ */
+static int has_global_var(const struct dict_t *d, const char *name)
+{
+	size_t i;
+
+	for (i = 0; i < d->len; i++) {
+		const struct variable_t *var = (const struct variable_t *)d->dict[i].value;
+		if (var != NULL && var->scope_level == 0 && strcmp(d->dict[i].key, name) == 0) {
+			return 1;
+		}
+	}
+
+	return 0;
+}
+
+/**
  * @brief IR生成 サブ関数
  * @param[in] v            IRのベクタ
  * @param[in] d            変数の辞書
@@ -142,6 +164,10 @@ static int gen_ir_sub(struct vector_t *v, struct dict_t *d, struct node_t *node,
 
 		for (j = 0; j < node->rhs->list->len; j++) {
 			n = node->rhs->list->data[j];
+			if (has_global_var(d, n->name)) {
+				error_printf("redefinition of global variable: %s\n", n->name);
+				exit(1);
+			}
 			dict_append(d, n->name, new_variable(n, 0));
 
 #if 0
