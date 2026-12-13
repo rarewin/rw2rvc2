@@ -87,10 +87,26 @@ static struct variable_t *new_variable(struct node_t *node, int slevel)
 
 	var_array[index].node = node;
 	var_array[index].scope_level = slevel;
+	var_array[index].offset = 0;
 
 	index++;
 
 	return &var_array[index - 1];
+}
+
+/**
+ * @brief 変数のアドレスを読み込むIRを出力する
+ * @param[in] v    IRのベクタ
+ * @param[in] var  変数情報
+ * @param[in] reg  アドレスを格納するレジスタ番号
+ */
+static void emit_loadaddr(struct vector_t *v, const struct variable_t *var, int reg)
+{
+	if (var->scope_level == 0) {
+		vector_push(v, new_ir(IR_LOADADDR, reg, 0, var->node->name));
+	} else {
+		vector_push(v, new_ir(IR_LOADADDR_LOCAL, reg, (int)var->offset, var->node->name));
+	}
 }
 
 /**
@@ -178,19 +194,25 @@ static int gen_ir_sub(struct vector_t *v, struct dict_t *d, struct node_t *node,
 	}
 
 	if (node->type == ND_ASSIGN) {
+		struct dict_element_t *elem = dict_lookup(d, node->lhs->name);
+		if (elem == NULL) {
+			error_printf("uninitialized identifier: %s\n", node->lhs->name);
+			exit(1);
+		}
 		rhs = gen_ir_sub(v, d, node->rhs, scope_level);
-		vector_push(v, new_ir(IR_LOADADDR, regno++, -1, node->lhs->name));
+		emit_loadaddr(v, elem->value, regno++);
 		vector_push(v, new_ir(IR_STORE, regno - 1, rhs, NULL));
 		vector_push(v, new_ir(IR_KILL, regno - 1, 0, NULL));
 		return rhs;
 	}
 
 	if (node->type == ND_IDENT) {
-		if (dict_lookup(d, node->name) == NULL) {
+		struct dict_element_t *elem = dict_lookup(d, node->name);
+		if (elem == NULL) {
 			error_printf("uninitialized identifier: %s\n", node->name);
 			exit(1);
 		}
-		vector_push(v, new_ir(IR_LOADADDR, regno++, 0, node->name));
+		emit_loadaddr(v, elem->value, regno++);
 		vector_push(v, new_ir(IR_LOAD, regno, regno - 1, NULL));
 		vector_push(v, new_ir(IR_KILL, regno - 1, 0, NULL));
 		regno++;
@@ -342,14 +364,23 @@ static int gen_ir_sub(struct vector_t *v, struct dict_t *d, struct node_t *node,
 	}
 
 	if (node->type == ND_FUNC_DEF) {
-		vector_push(v, new_ir(IR_FUNC_DEF, -1, -1, node->lhs->lhs->name));
+		size_t saved_dict_len = d->len;
+		size_t stack_size = COMPILE_WORD_SIZE * 2;
+		struct ir_t *func_def = new_ir(IR_FUNC_DEF, -1, -1, node->lhs->lhs->name);
+
+		vector_push(v, func_def);
 
 		/* for parameters */
 		if (node->lhs->lhs->parameter_list != NULL) {
 			for (j = 0; j < node->lhs->lhs->parameter_list->len; j++) {
+				struct variable_t *var;
+
 				n = node->lhs->lhs->parameter_list->data[j];
-				dict_append(d, n->rhs->name, new_variable(n->rhs, scope_level));
-				vector_push(v, new_ir(IR_LOADADDR, regno++, -1, n->rhs->name));
+				stack_size += COMPILE_WORD_SIZE;
+				var = new_variable(n->rhs, scope_level);
+				var->offset = stack_size;
+				dict_append(d, n->rhs->name, var);
+				emit_loadaddr(v, var, regno++);
 				vector_push(v, new_ir(IR_FUNC_PARAM, regno - 1, i, n->rhs->name));
 				regno++; /* arg reg用の番号を確保……  */
 				vector_push(v, new_ir(IR_KILL, regno - 2, -1, NULL));
@@ -358,7 +389,10 @@ static int gen_ir_sub(struct vector_t *v, struct dict_t *d, struct node_t *node,
 			}
 		}
 
+		func_def->lhs = (int)((stack_size + (STACK_ALIGNMENT - 1)) & ~(size_t)(STACK_ALIGNMENT - 1));
+
 		vector_push(v, new_ir(IR_FUNC_END, gen_ir_sub(v, d, node->rhs, scope_level), -1, node->lhs->lhs->name));
+		d->len = saved_dict_len;
 
 		return -1;
 	}
